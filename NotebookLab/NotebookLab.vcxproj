@@ -9,7 +9,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup><OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir><IntDir>$(SolutionDir)obj\$(Platform)\$(Configuration)\</IntDir><LocalDebuggerWorkingDirectory>$(SolutionDir)</LocalDebuggerWorkingDirectory><DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor></PropertyGroup>
   <ItemDefinitionGroup><ClCompile><WarningLevel>Level4</WarningLevel><SDLCheck>true</SDLCheck><ConformanceMode>true</ConformanceMode><LanguageStandard>stdcpp17</LanguageStandard><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions></ClCompile><Link><SubSystem>Console</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation></Link></ItemDefinitionGroup>
-  <ItemGroup><ClCompile Include="Input.cpp" /><ClCompile Include="NOTE.cpp" /><ClCompile Include="main.cpp" /></ItemGroup>
-  <ItemGroup><ClInclude Include="Input.h" /><ClInclude Include="NOTE.h" /></ItemGroup>
+  <ItemGroup><ClCompile Include="Input.cpp" /><ClCompile Include="NOTE.cpp" /><ClCompile Include="Notebook.cpp" /><ClCompile Include="main.cpp" /></ItemGroup>
+  <ItemGroup><ClInclude Include="Input.h" /><ClInclude Include="NOTE.h" /><ClInclude Include="Notebook.h" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
