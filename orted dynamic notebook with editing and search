@@ -1,0 +1,271 @@
+[1mdiff --git a/NotebookLab/Notebook.cpp b/NotebookLab/Notebook.cpp[m
+[1mnew file mode 100644[m
+[1mindex 0000000..74addeb[m
+[1m--- /dev/null[m
+[1m+++ b/NotebookLab/Notebook.cpp[m
+[36m@@ -0,0 +1,123 @@[m
+[32m+[m[32m#include "Notebook.h"[m
+[32m+[m[32m#include "Input.h"[m
+[32m+[m[32m#include <iostream>[m
+[32m+[m[32m#include <limits>[m
+[32m+[m[32m#include <memory>[m
+[32m+[m[32m#include <stdexcept>[m
+[32m+[m[32m#include <utility>[m
+[32m+[m
+[32m+[m[32mNotebook::Notebook() : records(nullptr), count(0) {[m
+[32m+[m[32m    std::cout << "[Notebook " << this << "] Конструктор без параметров\n";[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mNotebook::Notebook(const NOTE& first) : records(nullptr), count(0) {[m
+[32m+[m[32m    insert(first);[m
+[32m+[m[32m    std::cout << "[Notebook " << this << "] Конструктор с параметром\n";[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mNotebook::Notebook(const Notebook& other) : records(nullptr), count(0) {[m
+[32m+[m[32m    std::unique_ptr<NOTE*[]> copies(new NOTE*[other.count]{});[m
+[32m+[m[32m    try {[m
+[32m+[m[32m        for (; count < other.count; ++count) { copies[count] = new NOTE(*other.records[count]); }[m
+[32m+[m[32m    } catch (...) {[m
+[32m+[m[32m        for (int i = 0; i < count; ++i) { delete copies[i]; }[m
+[32m+[m[32m        throw;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    records = copies.release();[m
+[32m+[m[32m    std::cout << "[Notebook " << this << "] Конструктор копирования\n";[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mNotebook::~Notebook() {[m
+[32m+[m[32m    std::cout << "[Notebook " << this << "] Деструктор\n";[m
+[32m+[m[32m    for (int i = 0; i < count; ++i) { delete records[i]; }[m
+[32m+[m[32m    delete[] records;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mNotebook& Notebook::operator=(const Notebook& other) {[m
+[32m+[m[32m    if (this != &other) {[m
+[32m+[m[32m        Notebook copy(other);[m
+[32m+[m[32m        swap(copy);[m
+[32m+[m[32m    }[m
+[32m+[m[32m    return *this;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mvoid Notebook::swap(Notebook& other) noexcept {[m
+[32m+[m[32m    std::swap(records, other.records);[m
+[32m+[m[32m    std::swap(count, other.count);[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mint Notebook::size() const { return count; }[m
+[32m+[m
+[32m+[m[32mvoid Notebook::checkIndex(int index) const {[m
+[32m+[m[32m    if (index < 0 || index >= count) { throw std::out_of_range("Записи с таким номером нет."); }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mconst NOTE& Notebook::operator[](int index) const {[m
+[32m+[m[32m    checkIndex(index);[m
+[32m+[m[32m    return *records[index];[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mint Notebook::insert(const NOTE& note, int position) {[m
+[32m+[m[32m    if (count == (std::numeric_limits<int>::max)()) {[m
+[32m+[m[32m        throw std::length_error("Достигнут предел количества записей.");[m
+[32m+[m[32m    }[m
+[32m+[m[32m    const int prefix = note.getPrefix();[m
+[32m+[m[32m    if (position == -1) {[m
+[32m+[m[32m        position = 0;[m
+[32m+[m[32m        while (position < count && records[position]->getPrefix() <= prefix) { ++position; }[m
+[32m+[m[32m    }[m
+[32m+[m[32m    if (position < 0 || position > count) { throw std::out_of_range("Неверная позиция вставки."); }[m
+[32m+[m[32m    if ((position > 0 && records[position - 1]->getPrefix() > prefix) ||[m
+[32m+[m[32m        (position < count && records[position]->getPrefix() < prefix)) {[m
+[32m+[m[32m        throw std::invalid_argument("Эта позиция нарушит сортировку. Выберите другую или 0 в меню.");[m
+[32m+[m[32m    }[m
+[32m+[m[32m    std::unique_ptr<NOTE> copy(new NOTE(note));[m
+[32m+[m[32m    std::unique_ptr<NOTE*[]> grown(new NOTE*[count + 1]);[m
+[32m+[m[32m    for (int i = 0; i < position; ++i) { grown[i] = records[i]; }[m
+[32m+[m[32m    grown[position] = copy.get();[m
+[32m+[m[32m    for (int i = position; i < count; ++i) { grown[i + 1] = records[i]; }[m
+[32m+[m[32m    delete[] records;[m
+[32m+[m[32m    records = grown.release();[m
+[32m+[m[32m    copy.release();[m
+[32m+[m[32m    ++count;[m
+[32m+[m[32m    return position;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mint Notebook::edit(int index, const NOTE& note) {[m
+[32m+[m[32m    checkIndex(index);[m
+[32m+[m[32m    std::unique_ptr<NOTE> copy(new NOTE(note));[m
+[32m+[m[32m    delete records[index];[m
+[32m+[m[32m    for (int i = index; i < count - 1; ++i) { records[i] = records[i + 1]; }[m
+[32m+[m[32m    int position = count - 1;[m
+[32m+[m[32m    while (position > 0 && records[position - 1]->getPrefix() > copy->getPrefix()) {[m
+[32m+[m[32m        records[position] = records[position - 1];[m
+[32m+[m[32m        --position;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    records[position] = copy.release();[m
+[32m+[m[32m    return position;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mvoid Notebook::remove(int index) {[m
+[32m+[m[32m    checkIndex(index);[m
+[32m+[m[32m    delete records[index];[m
+[32m+[m[32m    for (int i = index; i < count - 1; ++i) { records[i] = records[i + 1]; }[m
+[32m+[m[32m    records[--count] = nullptr;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mvoid Notebook::print(std::ostream& output) const {[m
+[32m+[m[32m    if (count == 0) { output << "Записная книжка пуста.\n"; }[m
+[32m+[m[32m    for (int i = 0; i < count; ++i) { output << i + 1 << ". " << *records[i] << '\n'; }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mint Notebook::find(const std::string& surname, std::ostream& output) const {[m
+[32m+[m[32m    Input::checkText(surname);[m
+[32m+[m[32m    int found = 0;[m
+[32m+[m[32m    for (int i = 0; i < count; ++i) {[m
+[32m+[m[32m        if (records[i]->getSurname() == surname) {[m
+[32m+[m[32m            output << i + 1 << ". " << *records[i] << '\n';[m
+[32m+[m[32m            ++found;[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m[32m    if (found == 0) { output << "Человек с такой фамилией не найден.\n"; }[m
+[32m+[m[32m    return found;[m
+[32m+[m[32m}[m
+[1mdiff --git a/NotebookLab/Notebook.h b/NotebookLab/Notebook.h[m
+[1mnew file mode 100644[m
+[1mindex 0000000..8cd4820[m
+[1m--- /dev/null[m
+[1m+++ b/NotebookLab/Notebook.h[m
+[36m@@ -0,0 +1,23 @@[m
+[32m+[m[32m#pragma once[m
+[32m+[m[32m#include "NOTE.h"[m
+[32m+[m[32m#include <iosfwd>[m
+[32m+[m
+[32m+[m[32mclass Notebook {[m
+[32m+[m[32m    NOTE** records;[m
+[32m+[m[32m    int count;[m
+[32m+[m[32m    void checkIndex(int index) const;[m
+[32m+[m[32mpublic:[m
+[32m+[m[32m    Notebook();[m
+[32m+[m[32m    explicit Notebook(const NOTE& first);[m
+[32m+[m[32m    Notebook(const Notebook& other);[m
+[32m+[m[32m    ~Notebook();[m
+[32m+[m[32m    Notebook& operator=(const Notebook& other);[m
+[32m+[m[32m    void swap(Notebook& other) noexcept;[m
+[32m+[m[32m    int size() const;[m
+[32m+[m[32m    const NOTE& operator[](int index) const;[m
+[32m+[m[32m    int insert(const NOTE& note, int position = -1);[m
+[32m+[m[32m    int edit(int index, const NOTE& note);[m
+[32m+[m[32m    void remove(int index);[m
+[32m+[m[32m    void print(std::ostream& output) const;[m
+[32m+[m[32m    int find(const std::string& surname, std::ostream& output) const;[m
+[32m+[m[32m};[m
+[1mdiff --git a/NotebookLab/NotebookLab.vcxproj b/NotebookLab/NotebookLab.vcxproj[m
+[1mindex 51c2ca8..2fad8a4 100644[m
+[1m--- a/NotebookLab/NotebookLab.vcxproj[m
+[1m+++ b/NotebookLab/NotebookLab.vcxproj[m
+[36m@@ -9,7 +9,7 @@[m
+   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />[m
+   <PropertyGroup><OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir><IntDir>$(SolutionDir)obj\$(Platform)\$(Configuration)\</IntDir><LocalDebuggerWorkingDirectory>$(SolutionDir)</LocalDebuggerWorkingDirectory><DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor></PropertyGroup>[m
+   <ItemDefinitionGroup><ClCompile><WarningLevel>Level4</WarningLevel><SDLCheck>true</SDLCheck><ConformanceMode>true</ConformanceMode><LanguageStandard>stdcpp17</LanguageStandard><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions></ClCompile><Link><SubSystem>Console</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation></Link></ItemDefinitionGroup>[m
+[31m-  <ItemGroup><ClCompile Include="Input.cpp" /><ClCompile Include="NOTE.cpp" /><ClCompile Include="main.cpp" /></ItemGroup>[m
+[31m-  <ItemGroup><ClInclude Include="Input.h" /><ClInclude Include="NOTE.h" /></ItemGroup>[m
+[32m+[m[32m  <ItemGroup><ClCompile Include="Input.cpp" /><ClCompile Include="NOTE.cpp" /><ClCompile Include="Notebook.cpp" /><ClCompile Include="main.cpp" /></ItemGroup>[m
+[32m+[m[32m  <ItemGroup><ClInclude Include="Input.h" /><ClInclude Include="NOTE.h" /><ClInclude Include="Notebook.h" /></ItemGroup>[m
+   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />[m
+ </Project>[m
+[1mdiff --git a/NotebookLab/main.cpp b/NotebookLab/main.cpp[m
+[1mindex 5fa0931..b62368b 100644[m
+[1m--- a/NotebookLab/main.cpp[m
+[1m+++ b/NotebookLab/main.cpp[m
+[36m@@ -1,4 +1,6 @@[m
+ #include "NOTE.h"[m
+[32m+[m[32m#include "Notebook.h"[m
+[32m+[m[32m#include "Input.h"[m
+ #include <iostream>[m
+ #include <stdexcept>[m
+ #ifdef _WIN32[m
+[36m@@ -6,20 +8,68 @@[m
+ #include <windows.h>[m
+ #endif[m
+ [m
+[32m+[m[32mvoid readNote(NOTE& note) {[m
+[32m+[m[32m    std::cout << "Введите одной строкой: \"Фамилия\" \"Имя\" \"Телефон\" день месяц год\n"[m
+[32m+[m[32m        << "Пример: \"Иванов\" \"Иван\" \"123-45-67\" 29 2 2000\n> ";[m
+[32m+[m[32m    std::cin >> note;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mint selectIndex(const Notebook& book) {[m
+[32m+[m[32m    if (book.size() == 0) { throw std::out_of_range("Записная книжка пуста."); }[m
+[32m+[m[32m    book.print(std::cout);[m
+[32m+[m[32m    std::cout << "Номер записи (1–" << book.size() << "): ";[m
+[32m+[m[32m    return Input::number(std::cin, 1, book.size()) - 1;[m
+[32m+[m[32m}[m
+[32m+[m
+ int main() {[m
+ #ifdef _WIN32[m
+     SetConsoleCP(CP_UTF8);[m
+     SetConsoleOutputCP(CP_UTF8);[m
+ #endif[m
+     try {[m
+[31m-        NOTE note;[m
+[31m-        std::cout << "Формат: \"Фамилия\" \"Имя\" \"Телефон\" день месяц год\n> ";[m
+[31m-        std::cin >> note;[m
+[31m-        NOTE copy(note);[m
+[31m-        std::cout << "Введено: " << note << "\nКопия: " << copy[m
+[31m-            << "\nПрефикс телефона: " << note.getPrefix() << '\n';[m
+[32m+[m[32m        Notebook book;[m
+[32m+[m[32m        bool running = true;[m
+[32m+[m[32m        while (running && std::cin) {[m
+[32m+[m[32m            std::cout << "\n=== ЗАПИСНАЯ КНИЖКА. ВАРИАНТ 14 ===\n"[m
+[32m+[m[32m                << "1. Добавить\n2. Изменить\n3. Удалить\n4. Найти по фамилии\n"[m
+[32m+[m[32m                << "5. Просмотреть все\n6. Проверить копирование книжки\n"[m
+[32m+[m[32m                << "0. Выход\nВыбор: ";[m
+[32m+[m[32m            try {[m
+[32m+[m[32m                int choice = Input::number(std::cin, 0, 6);[m
+[32m+[m[32m                if (choice == 0) { running = false; }[m
+[32m+[m[32m                else if (choice == 1) {[m
+[32m+[m[32m                    NOTE note;[m
+[32m+[m[32m                    readNote(note);[m
+[32m+[m[32m                    std::cout << "Позиция 1–" << book.size() + 1 << " (0 — автоматически): ";[m
+[32m+[m[32m                    int position = Input::number(std::cin, 0, book.size() + 1);[m
+[32m+[m[32m                    int inserted = book.insert(note, position - 1);[m
+[32m+[m[32m                    std::cout << "Добавлена запись № " << inserted + 1 << ".\n";[m
+[32m+[m[32m                } else if (choice == 2) {[m
+[32m+[m[32m                    int index = selectIndex(book);[m
+[32m+[m[32m                    NOTE note;[m
+[32m+[m[32m                    readNote(note);[m
+[32m+[m[32m                    int position = book.edit(index, note);[m
+[32m+[m[32m                    std::cout << "Запись изменена. Новая позиция: " << position + 1 << ".\n";[m
+[32m+[m[32m                } else if (choice == 3) {[m
+[32m+[m[32m                    int index = selectIndex(book);[m
+[32m+[m[32m                    book.remove(index);[m
+[32m+[m[32m                    std::cout << "Запись удалена.\n";[m
+[32m+[m[32m                } else if (choice == 4) {[m
+[32m+[m[32m                    std::cout << "Фамилия (точное совпадение с учётом регистра): ";[m
+[32m+[m[32m                    book.find(Input::line(std::cin), std::cout);[m
+[32m+[m[32m                } else if (choice == 5) { book.print(std::cout); }[m
+[32m+[m[32m                else if (choice == 6) {[m
+[32m+[m[32m                    Notebook copy(book);[m
+[32m+[m[32m                    std::cout << "Независимая копия:\n";[m
+[32m+[m[32m                    copy.print(std::cout);[m
+[32m+[m[32m                }[m
+[32m+[m[32m            } catch (const std::exception& error) {[m
+[32m+[m[32m                std::cout << "Ошибка: " << error.what() << '\n';[m
+[32m+[m[32m            }[m
+[32m+[m[32m        }[m
+[32m+[m[32m        std::cout << "Завершение работы.\n";[m
+     } catch (const std::exception& error) {[m
+[31m-        std::cerr << "Ошибка: " << error.what() << '\n';[m
+[32m+[m[32m        std::cerr << "Критическая ошибка: " << error.what() << '\n';[m
+         return 1;[m
+     }[m
+     return 0;[m
+[1mdiff --git a/README.md b/README.md[m
+[1mindex b4e3595..f418bf3 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -2,6 +2,6 @@[m
+ [m
+ М. А. Романов, группа 1442.[m
+ [m
+[31m-Класс NOTE, проверка полей, ввод/вывод и копирование одной записи.[m
+[32m+[m[32mДинамическая записная книжка, сортировка, позиции вставки, редактирование, удаление и поиск.[m
+ [m
+ [m

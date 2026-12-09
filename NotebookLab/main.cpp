@@ -1,6 +1,7 @@
 #include "NOTE.h"
 #include "Notebook.h"
 #include "Input.h"
+#include "TextFile.h"
 #include <iostream>
 #include <stdexcept>
 #ifdef _WIN32
@@ -32,10 +33,10 @@ int main() {
         while (running && std::cin) {
             std::cout << "\n=== ЗАПИСНАЯ КНИЖКА. ВАРИАНТ 14 ===\n"
                 << "1. Добавить\n2. Изменить\n3. Удалить\n4. Найти по фамилии\n"
-                << "5. Просмотреть все\n6. Проверить копирование книжки\n"
-                << "0. Выход\nВыбор: ";
+                << "5. Просмотреть все\n6. Обработать текстовый файл\n"
+                << "7. Проверить копирование книжки\n0. Выход\nВыбор: ";
             try {
-                int choice = Input::number(std::cin, 0, 6);
+                int choice = Input::number(std::cin, 0, 7);
                 if (choice == 0) { running = false; }
                 else if (choice == 1) {
                     NOTE note;
@@ -59,6 +60,9 @@ int main() {
                     book.find(Input::line(std::cin), std::cout);
                 } else if (choice == 5) { book.print(std::cout); }
                 else if (choice == 6) {
+                    std::cout << "Путь к текстовому файлу UTF-8: ";
+                    TextFile::print(Input::line(std::cin), std::cout);
+                } else if (choice == 7) {
                     Notebook copy(book);
                     std::cout << "Независимая копия:\n";
                     copy.print(std::cout);
